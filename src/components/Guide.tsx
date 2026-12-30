@@ -1,0 +1,114 @@
+import { CAT_IDS, CAT_INFO, RULES } from '../constants';
+
+const STEMS: [string, string, string, string][] = [
+  ['1', 'met-', 'metano', '—'],
+  ['2', 'et-', 'etano', 'eteno'],
+  ['3', 'prop-', 'propano', 'propeno'],
+  ['4', 'but-', 'butano', 'buteno'],
+  ['5', 'pent-', 'pentano', 'penteno'],
+  ['6', 'hex-', 'hexano', 'hexeno'],
+  ['7', 'hept-', 'heptano', 'hepteno'],
+  ['8', 'oct-', 'octano', 'octeno'],
+  ['9', 'non-', 'nonano', 'noneno'],
+  ['10', 'dec-', 'decano', 'deceno'],
+  ['11', 'undec-', 'undecano', 'undeceno'],
+  ['12', 'dodec-', 'dodecano', 'dodeceno']
+];
+
+const SUBS: [string, string, string][] = [
+  ['metil', '—CH₃', 'Un carbono'],
+  ['etil', '—CH₂CH₃', 'Dos carbonos'],
+  ['isopropil', '—CH(CH₃)₂', 'Ramificado de tres carbonos'],
+  ['fluoro', '—F', 'Halógeno'],
+  ['cloro', '—Cl', 'Halógeno'],
+  ['bromo', '—Br', 'Halógeno'],
+  ['yodo', '—I', 'Halógeno']
+];
+
+const MULT: [string, string][] = [
+  ['di-', '2 grupos iguales'],
+  ['tri-', '3 grupos iguales'],
+  ['tetra-', '4 grupos iguales'],
+  ['penta-', '5 grupos iguales']
+];
+
+export function Guide({ onBack }: { onBack: () => void }) {
+  return (
+    <div className="iontable guide">
+      <header className="tablehead">
+        <button type="button" className="btn ghost" onClick={onBack}>← Volver</button>
+        <h1>Guía de nomenclatura</h1>
+      </header>
+      <p className="lead">Las reglas que usa la app para nombrar alcanos, cicloalcanos, alquenos y cicloalquenos. Al escribir, no importan las mayúsculas, las tildes ni los guiones.</p>
+
+      <section className="panel">
+        <h2>Reglas por familia</h2>
+        <div className="rulegrid">
+          {CAT_IDS.filter(id => id !== 'all').map(id => (
+            <article key={id} className="rulecard">
+              <h3>{CAT_INFO[id].name}</h3>
+              <ul>{RULES[id].map(r => <li key={r}>{r}</li>)}</ul>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="panel">
+        <h2>Cadena principal: prefijos</h2>
+        <p className="hint">El número de carbonos elige el prefijo; el doble enlace cambia la terminación -ano por -eno.</p>
+        <div className="tablewrap">
+          <table className="stemtable">
+            <thead>
+              <tr><th>C</th><th>Prefijo</th><th>Alcano</th><th>Alqueno</th></tr>
+            </thead>
+            <tbody>
+              {STEMS.map(([n, pre, ano, eno]) => (
+                <tr key={n}><td>{n}</td><td className="mono">{pre}</td><td className="mono">{ano}</td><td className="mono">{eno}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="panel">
+        <h2>Sustituyentes frecuentes</h2>
+        <div className="tablewrap">
+          <table className="stemtable">
+            <thead>
+              <tr><th>Prefijo</th><th>Grupo</th><th>Nota</th></tr>
+            </thead>
+            <tbody>
+              {SUBS.map(([name, formula, note]) => (
+                <tr key={name}><td className="mono">{name}</td><td className="mono">{formula}</td><td>{note}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="panel">
+        <h2>Multiplicadores y orden alfabético</h2>
+        <div className="rulegrid">
+          {MULT.map(([p, d]) => (
+            <div key={p} className="rulecard">
+              <h3 className="mono">{p}</h3>
+              <p>{d}</p>
+            </div>
+          ))}
+        </div>
+        <p className="hint">Los prefijos di-, tri- y tetra- no cuentan para ordenar alfabéticamente: bromo va antes que etil, y etil antes que metil.</p>
+      </section>
+
+      <section className="panel">
+        <h2>Geometría: cis/trans y E/Z</h2>
+        <p>En un doble enlace, si cada carbono tiene dos grupos distintos hay geometría:</p>
+        <ul className="guide-list">
+          <li><b>cis</b> o <b>(Z)</b>: los grupos de mayor prioridad están al mismo lado.</li>
+          <li><b>trans</b> o <b>(E)</b>: los grupos de mayor prioridad están en lados opuestos.</li>
+          <li>La prioridad se asigna por número atómico del átomo unido al doble enlace (un halógeno gana a un carbono, y un carbono gana al hidrógeno).</li>
+        </ul>
+        <p className="hint">La app acepta cis/trans cuando ambos carbonos llevan un hidrógeno, y E/Z cuando la prioridad no coincide con el hidrógeno.</p>
+      </section>
+    </div>
+  );
+}

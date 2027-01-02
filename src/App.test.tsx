@@ -8,7 +8,7 @@ import type { Config } from './lib';
 const setCfg = (c: object) => localStorage.setItem('no:cfg', JSON.stringify(c));
 const text = () => document.body.textContent ?? '';
 
-const CHALLENGE_CFG: Config = { cat: '0', level: '0', mode: 'classic', kinds: [0], skeletal: false };
+const CHALLENGE_CFG: Config = { cat: '0', level: '0', mode: 'classic', kinds: [0], skeletal: false, substituents: ['metil', 'etil', 'n-propil', 'isopropil', 'sec-butil', 'isobutil', 'ter-butil', 'fluoro', 'cloro', 'bromo', 'yodo'] };
 
 beforeEach(() => {
   localStorage.clear();

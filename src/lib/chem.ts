@@ -9,7 +9,7 @@ export interface Named { name: string; parent: string; alts: string[]; path: num
 export interface Stereo { z: boolean; req: boolean; dis: boolean; a: number; b: number; hi: number[]; text: string[]; tag: string }
 export interface Q { mol: Mol; named: Named }
 /** Datos mínimos para regenerar una pregunta (se guardan en el repaso de errores) */
-export interface Item { spec: Spec; cat: number; lvl: number; kind: number }
+export interface Item { spec: Spec; cat: number; lvl: number; kind: number; substituents?: Sub[] }
 
 const HAL: Partial<Record<string, string>> = { fluoro: 'F', cloro: 'Cl', bromo: 'Br', yodo: 'I' };
 const STEM = ['', 'met', 'et', 'prop', 'but', 'pent', 'hex', 'hept', 'oct', 'non', 'dec', 'undec', 'dodec'];

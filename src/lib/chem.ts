@@ -131,6 +131,8 @@ export function nameOf(m: Mol): Named | null {
   const join = (p: string, sep = '') => prefix + (p[0] >= '0' && p[0] <= '9' && prefix ? '-' : sep) + p;
   const name = join(parent);
   const alts = [name];
+  if (groups.some(g => g.name === 'n-propil')) alts.push(name.replace(/n-propil/g, 'propil'));
+  if (groups.some(g => g.name === 'ter-butil')) alts.push(name.replace(/ter-butil/g, 'tert-butil'));
   if (dloc && !ring && len > 3) alts.push(prefix + (prefix ? '-' : '') + `${dloc}-${STEM[len]}eno`);
   if (dloc && ring) alts.push(join(`${cyc}${STEM[len]}-1-eno`));
   if (bare) alts.push(`1-${name}`);

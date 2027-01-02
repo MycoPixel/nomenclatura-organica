@@ -28,7 +28,7 @@ import {
 } from './index';
 import type { Config, Item, LocalData, Stats } from './index';
 
-const CFG: Config = { cat: '0', level: '0', mode: 'classic', kinds: [0], skeletal: false };
+const CFG: Config = { cat: '0', level: '0', mode: 'classic', kinds: [0], skeletal: false, substituents: ['metil', 'etil', 'n-propil', 'isopropil', 'sec-butil', 'isobutil', 'ter-butil', 'fluoro', 'cloro', 'bromo', 'yodo'] };
 const sample = () => genQuestion(CFG, { seed: 'TEST' });
 const sampleItem = (): Item => sample().item;
 
@@ -88,7 +88,7 @@ describe('preguntas y desafíos', () => {
 
   it('sanitizeConfig arregla valores inválidos', () => {
     expect(sanitizeConfig({ cat: 'x', level: 'all', mode: 'time', kinds: [] })).toEqual({
-      cat: 'all', level: 'all', mode: 'time', kinds: [0, 1, 2], skeletal: false
+      cat: 'all', level: 'all', mode: 'time', kinds: [0, 1, 2], skeletal: false, substituents: DEFAULT_CONFIG.substituents
     });
     expect(sanitizeConfig(null)).toEqual(DEFAULT_CONFIG);
   });

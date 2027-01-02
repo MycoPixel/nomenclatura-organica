@@ -5,6 +5,7 @@ import { Game } from './components/Game';
 import { Guide } from './components/Guide';
 import { Home } from './components/Home';
 import { Results } from './components/Results';
+import { Statistics } from './components/Statistics';
 import { Toasts } from './components/Toasts';
 import { useGame } from './hooks/useGame';
 import { useProgress } from './hooks/useProgress';
@@ -24,7 +25,7 @@ import {
 } from './lib';
 import type { Config, LocalData } from './lib';
 
-type View = 'home' | 'guide' | 'ach' | 'backup';
+type View = 'home' | 'guide' | 'ach' | 'backup' | 'stats';
 
 const loadConfig = (): Config => sanitizeConfig(lsGet('no:cfg', DEFAULT_CONFIG));
 
@@ -80,6 +81,7 @@ export default function App() {
         <Achievements enabled={progress.enabled} onToggle={progress.setEnabled} unlocked={progress.unlocked} stats={progress.stats} onBack={back} />
       )}
       {!run && view === 'backup' && <Backup onExport={exportJson} onImport={importText} onReset={resetProgress} onBack={back} />}
+      {!run && view === 'stats' && <Statistics stats={progress.stats} onBack={back} />}
       {!run && view === 'home' && (
         <Home
           cfg={cfg}

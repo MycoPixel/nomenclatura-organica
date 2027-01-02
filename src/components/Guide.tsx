@@ -1,4 +1,5 @@
 import { CAT_IDS, CAT_INFO, RULES } from '../constants';
+import type { Sub } from '../lib/chem';
 
 const STEMS: [string, string, string, string][] = [
   ['1', 'met-', 'metano', '—'],
@@ -15,19 +16,48 @@ const STEMS: [string, string, string, string][] = [
   ['12', 'dodec-', 'dodecano', 'dodeceno']
 ];
 
-const SUBS: [string, string, string][] = [
-  ['metil', '—CH₃', 'Un carbono'],
-  ['etil', '—CH₂CH₃', 'Dos carbonos'],
-  ['n-propil', '—CH₂CH₂CH₃', 'Cadena lineal de tres carbonos'],
-  ['isopropil', '—CH(CH₃)₂', 'Ramificado de tres carbonos'],
-  ['sec-butil', '—CH(CH₃)CH₂CH₃', 'Unión por un carbono secundario'],
-  ['isobutil', '—CH₂CH(CH₃)₂', 'Ramificación 2-metilpropil'],
-  ['ter-butil', '—C(CH₃)₃', 'Unión por un carbono terciario'],
-  ['fluoro', '—F', 'Halógeno'],
-  ['cloro', '—Cl', 'Halógeno'],
-  ['bromo', '—Br', 'Halógeno'],
-  ['yodo', '—I', 'Halógeno']
+const SUBS: { name: Sub; formula: string; note: string }[] = [
+  { name: 'metil', formula: '—CH₃', note: 'Un carbono' },
+  { name: 'etil', formula: '—CH₂CH₃', note: 'Dos carbonos' },
+  { name: 'n-propil', formula: '—CH₂CH₂CH₃', note: 'Cadena lineal de tres carbonos' },
+  { name: 'isopropil', formula: '—CH(CH₃)₂', note: 'Ramificado de tres carbonos' },
+  { name: 'sec-butil', formula: '—CH(CH₃)CH₂CH₃', note: 'Unión por un carbono secundario' },
+  { name: 'isobutil', formula: '—CH₂CH(CH₃)₂', note: 'Ramificación 2-metilpropil' },
+  { name: 'ter-butil', formula: '—C(CH₃)₃', note: 'Unión por un carbono terciario' },
+  { name: 'fluoro', formula: '—F', note: 'Halógeno' },
+  { name: 'cloro', formula: '—Cl', note: 'Halógeno' },
+  { name: 'bromo', formula: '—Br', note: 'Halógeno' },
+  { name: 'yodo', formula: '—I', note: 'Halógeno' }
 ];
+
+type Bond = [number, number, number, number];
+const ALKYL_BONDS: Partial<Record<Sub, Bond[]>> = {
+  metil: [[14, 35, 36, 35]],
+  etil: [[14, 35, 36, 35], [36, 35, 65, 35]],
+  'n-propil': [[14, 35, 36, 35], [36, 35, 65, 35], [65, 35, 94, 35]],
+  isopropil: [[14, 35, 36, 35], [36, 35, 64, 15], [36, 35, 64, 55]],
+  'sec-butil': [[14, 35, 36, 35], [36, 35, 61, 15], [36, 35, 61, 55], [61, 55, 89, 55]],
+  isobutil: [[14, 35, 36, 35], [36, 35, 63, 35], [63, 35, 89, 15], [63, 35, 89, 55]],
+  'ter-butil': [[14, 35, 41, 35], [41, 35, 70, 15], [41, 35, 70, 35], [41, 35, 70, 55]]
+};
+const HALOGENS: Partial<Record<Sub, string>> = { fluoro: 'F', cloro: 'Cl', bromo: 'Br', yodo: 'I' };
+
+function SubstituentDiagram({ name }: { name: Sub }) {
+  const halogen = HALOGENS[name];
+  return (
+    <svg className="sub-diagram" viewBox="0 0 110 70" role="img" aria-label={`Estructura del grupo ${name}; R representa el resto de la molécula`}>
+      <text className="sub-r" x="2" y="39">R</text>
+      {halogen ? (
+        <>
+          <line x1="15" y1="35" x2="58" y2="35" />
+          <text className="sub-atom" x="72" y="39">{halogen}</text>
+        </>
+      ) : ALKYL_BONDS[name]?.map(([x1, y1, x2, y2], i) => (
+        <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />
+      ))}
+    </svg>
+  );
+}
 
 const MULT: [string, string][] = [
   ['di-', '2 grupos iguales'],
@@ -76,17 +106,18 @@ export function Guide({ onBack }: { onBack: () => void }) {
 
       <section className="panel">
         <h2>Sustituyentes frecuentes</h2>
-        <div className="tablewrap">
-          <table className="stemtable">
-            <thead>
-              <tr><th>Prefijo</th><th>Grupo</th><th>Nota</th></tr>
-            </thead>
-            <tbody>
-              {SUBS.map(([name, formula, note]) => (
-                <tr key={name}><td className="mono">{name}</td><td className="mono">{formula}</td><td>{note}</td></tr>
-              ))}
-            </tbody>
-          </table>
+        <p className="hint">Los extremos y vértices de las líneas representan átomos de carbono; los hidrógenos unidos a ellos se omiten. La letra R representa el resto de la molécula al que se une el sustituyente.</p>
+        <div className="sub-grid">
+          {SUBS.map(({ name, formula, note }) => (
+            <article key={name} className="sub-card">
+              <SubstituentDiagram name={name} />
+              <div className="sub-card-info">
+                <h3>{name}</h3>
+                <p className="sub-formula">{formula}</p>
+                <small>{note}</small>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 

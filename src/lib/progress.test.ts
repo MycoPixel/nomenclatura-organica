@@ -64,6 +64,13 @@ describe('preguntas y desafíos', () => {
     }
   });
 
+  it('respeta la selección de sustituyentes y la conserva al repasar', () => {
+    const cfg: Config = { ...CFG, cat: '0', level: '2', substituents: ['ter-butil'] };
+    const q = genQuestion(cfg, { seed: 'TERBUTIL' });
+    expect(q.q.mol.spec.subs.every(([, sub]) => sub === 'ter-butil')).toBe(true);
+    expect(buildQuestion(q.item)?.item.substituents).toEqual(['ter-butil']);
+  });
+
   it('un ítem guardado se puede regenerar y los basura se rechazan', () => {
     const q = sample();
     const again = buildQuestion(q.item);
@@ -75,7 +82,7 @@ describe('preguntas y desafíos', () => {
   });
 
   it('el enlace de desafío va y vuelve, y acepta enlaces antiguos de un tipo', () => {
-    const cfg: Config = { cat: '1', level: 'all', mode: 'classic', kinds: [0, 2], skeletal: false };
+    const cfg: Config = { ...CFG, cat: '1', level: 'all', mode: 'classic', kinds: [0, 2] };
     const link = challengeLink('https://ejemplo.cl/app', cfg, 'ABC123');
     const parsed = parseChallenge(new URL(link).search);
     expect(parsed).not.toBeNull();

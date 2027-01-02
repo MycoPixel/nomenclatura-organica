@@ -18,7 +18,11 @@ const STEMS: [string, string, string, string][] = [
 const SUBS: [string, string, string][] = [
   ['metil', '—CH₃', 'Un carbono'],
   ['etil', '—CH₂CH₃', 'Dos carbonos'],
+  ['n-propil', '—CH₂CH₂CH₃', 'Cadena lineal de tres carbonos'],
   ['isopropil', '—CH(CH₃)₂', 'Ramificado de tres carbonos'],
+  ['sec-butil', '—CH(CH₃)CH₂CH₃', 'Unión por un carbono secundario'],
+  ['isobutil', '—CH₂CH(CH₃)₂', 'Ramificación 2-metilpropil'],
+  ['ter-butil', '—C(CH₃)₃', 'Unión por un carbono terciario'],
   ['fluoro', '—F', 'Halógeno'],
   ['cloro', '—Cl', 'Halógeno'],
   ['bromo', '—Br', 'Halógeno'],

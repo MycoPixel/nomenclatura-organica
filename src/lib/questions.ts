@@ -14,7 +14,7 @@ export interface Question {
 
 export const keyOfItem = (item: Item): string => JSON.stringify(item);
 
-const SUB_NAMES = new Set(['metil', 'etil', 'isopropil', 'fluoro', 'cloro', 'bromo', 'yodo']);
+const SUB_NAMES = new Set(['metil', 'etil', 'n-propil', 'isopropil', 'sec-butil', 'isobutil', 'ter-butil', 'fluoro', 'cloro', 'bromo', 'yodo']);
 
 /** Revisa que un ítem guardado (errores, respaldo) describa una molécula válida */
 export function validItem(e: unknown): e is Item {
@@ -72,7 +72,7 @@ export function genQuestion(cfg: Config, opts: GenOptions = {}): Question {
     const lvl = cfg.level === 'all' ? rand(3, r) : Number(cfg.level);
     const kind = kinds[rand(kinds.length, r)];
     const subSeed = seed ? `${seed}:${n}:${attempt}` : undefined;
-    const { q, opts: allOpts } = makeQuestion(cat, lvl, subSeed);
+    const { q, opts: allOpts } = makeQuestion(cat, lvl, subSeed, cfg.substituents);
     const item: Item = { spec: q.mol.spec, cat, lvl, kind };
     const key = keyOfItem(item);
     const question: Question = { item, key, q, opts: kind === 0 ? [] : allOpts };

@@ -124,6 +124,11 @@ describe('interfaz', () => {
     expect(screen.getByRole('heading', { name: 'Guía de nomenclatura' })).toBeTruthy();
     expect(text()).toContain('Cadena principal: prefijos');
     expect(text()).toContain('Sustituyentes frecuentes');
+    expect(document.querySelectorAll('.sub-diagram')).toHaveLength(11);
+    expect(screen.getByRole('img', { name: 'Estructura del grupo n-propil; R representa el resto de la molécula' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Estructura del grupo isopropil; R representa el resto de la molécula' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Estructura del grupo ter-butil; R representa el resto de la molécula' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Estructura del grupo cloro; R representa el resto de la molécula' })).toBeTruthy();
     expect(JSON.parse(localStorage.getItem('no:stats') ?? '{}').guideOpened).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: '← Volver' }));
     expect(screen.getByRole('button', { name: 'Jugar' })).toBeTruthy();

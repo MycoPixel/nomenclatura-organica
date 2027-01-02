@@ -43,11 +43,11 @@ src/
 
 ## Cómo se juega
 
-En el inicio se elige **categoría**, **nivel**, **modo**, **tipos de pregunta** (se pueden combinar) y la forma de dibujar las moléculas: fórmula condensada o esqueleto.
+En el inicio se elige **categoría**, **nivel**, **modo**, **tipos de pregunta** (se pueden combinar), los **sustituyentes que entran en el temario** y la forma de dibujar las moléculas: fórmula condensada o esqueleto. La selección de sustituyentes se guarda en el dispositivo y permite adaptar los ejercicios a cada curso.
 
 | Categoría | Qué incluye |
 | --- | --- |
-| Alcanos y haloalcanos | Cadena saturada con metil, etil, isopropil, fluoro, cloro, bromo o yodo |
+| Alcanos y haloalcanos | Cadena saturada con los sustituyentes seleccionados: metil, etil, n-propil, isopropil, sec-butil, isobutil, ter-butil y halógenos |
 | Cicloalcanos | Anillo saturado con sustituyentes |
 | Alquenos | Doble enlace en la cadena y geometría cis/trans o E/Z |
 | Cicloalquenos | Doble enlace dentro del anillo |
@@ -85,13 +85,14 @@ Los récords se guardan por modo (`classic`, `time` y `survival`) y se muestran 
 El botón **Crear desafío del curso** copia un enlace con diez preguntas fijas:
 
 ```
-https://tu-app/?reto=ABC123&c=0&l=1&k=0-1-2
+https://tu-app/?reto=ABC123&c=0&l=1&k=0-1-2&s=metil,etil,ter-butil
 ```
 
 - `reto` es la semilla: la misma semilla genera siempre las mismas preguntas y alternativas.
 - `c` es la categoría (`all`, `0`, `1`, `2`, `3`).
 - `l` es el nivel (`all`, `0`, `1`, `2`).
 - `k` son los tipos de pregunta separados por guion (`0` escribir, `1` elegir nombre, `2` elegir estructura).
+- `s` es la lista de sustituyentes permitidos, separados por coma. Si se abre un enlace antiguo sin `s`, se habilitan todos los sustituyentes.
 
 Al abrir el enlace se juega directamente el desafío de 10 preguntas en modo Clásico. La configuración del enlace se usa solo para esa partida y no se guarda en el dispositivo. Los desafíos no cuentan para récords, pero sí para estadísticas y logros.
 
@@ -122,7 +123,7 @@ La pantalla **Guía** reúne las reglas que usa la app: reglas por familia, pref
 
 ## Dónde agregar cosas
 
-- **Un sustituyente nuevo:** agrégalo en `SUB_NAMES` y en las reglas de generación/nombres de `src/lib/chem.ts`; agrega su fila en `SUBS` de `src/components/Guide.tsx` y, si se usa en alternativas, en `SUB_NAMES` de `src/lib/questions.ts`. Las pruebas de `chem.test.ts` revisan nombres y aceptación.
+- **Un sustituyente nuevo:** agrégalo al tipo `Sub`, al constructor de ramas y al generador de `src/lib/chem.ts`; incorpóralo a `SUB_VALUES` en `src/lib/config.ts`, a la lista de selección en `src/components/Home.tsx`, a la guía y a la validación de `src/lib/questions.ts`. Las pruebas de `chem.test.ts` revisan nombres y aceptación.
 - **Una familia nueva:** amplía `Spec`, `chem.ts` (generación, nombre, opciones), `CatId`/`CAT_VALUES` en `types.ts` y `config.ts`, `CAT_INFO` y `RULES` en `constants.ts`, y las estadísticas/logros por categoría.
 - **Un nivel nuevo:** `LevelId`/`LEVEL_VALUES`, `LEVEL_INFO` y la generación en `chem.ts`; el multiplicador de puntaje está en `scoring.ts`.
 - **Un tipo de pregunta nuevo:** amplía `kinds` en `types.ts`/`config.ts`/`constants.ts`, la generación en `questions.ts`, el componente de respuesta en `src/components/` y su uso en `Game.tsx`.

@@ -8,11 +8,11 @@ const name = (n: number, subs: Spec['subs'], db = -1, ring = false) => nameOf(bu
 test('nombres conocidos', () => {
   expect(name(5, [[3, 'metil']])).toBe('2-metilpentano');
   expect(name(5, [[2, 'etil']])).toBe('3-etilpentano');
-  expect(name(8, [[3, 'n-propil']])).toBe('4-n-propiloctano');
-  expect(name(8, [[3, 'isopropil']])).toBe('4-isopropiloctano');
-  expect(name(8, [[3, 'sec-butil']])).toBe('4-sec-butiloctano');
-  expect(name(8, [[3, 'isobutil']])).toBe('4-isobutiloctano');
-  expect(name(8, [[3, 'ter-butil']])).toBe('4-ter-butiloctano');
+  expect(name(12, [[5, 'n-propil']])).toBe('6-n-propildodecano');
+  expect(name(12, [[5, 'isopropil']])).toBe('6-isopropildodecano');
+  expect(name(12, [[5, 'sec-butil']])).toBe('6-sec-butildodecano');
+  expect(name(12, [[5, 'isobutil']])).toBe('6-isobutildodecano');
+  expect(name(12, [[5, 'ter-butil']])).toBe('6-ter-butildodecano');
   expect(name(4, [[1, 'etil']])).toBe('3-metilpentano');
   expect(name(6, [[1, 'metil'], [1, 'metil'], [3, 'etil']])).toBe('4-etil-2,2-dimetilhexano');
   expect(name(4, [[1, 'cloro'], [2, 'bromo']])).toBe('2-bromo-3-clorobutano');

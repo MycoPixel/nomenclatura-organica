@@ -49,7 +49,7 @@ interface Props {
   errCount: number;
   onStart: () => void;
   onReview: () => void;
-  onNav: (view: 'guide' | 'ach' | 'backup') => void;
+  onNav: (view: 'guide' | 'ach' | 'backup' | 'stats') => void;
   /** texto corto junto a «Logros», ej. «3/29»; vacío si están desactivados */
   achLabel: string;
   theme: ThemeId;
@@ -74,6 +74,7 @@ export function Home({ cfg, onCfg, best, errCount, onStart, onReview, onNav, ach
         <div className="links">
           <button className="btn ghost" type="button" onClick={() => onNav('guide')}>Guía de nomenclatura</button>
           <button className="btn ghost" type="button" onClick={() => onNav('ach')}>Logros{achLabel ? ` ${achLabel}` : ''}</button>
+          <button className="btn ghost" type="button" onClick={() => onNav('stats')}>Mi aprendizaje</button>
           <button className="btn ghost" type="button" onClick={() => onNav('backup')}>Copia de progreso</button>
         </div>
         <ShareButton

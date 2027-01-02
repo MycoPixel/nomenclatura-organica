@@ -125,6 +125,17 @@ describe('interfaz', () => {
     expect(text()).toContain('Cadena principal: prefijos');
     expect(text()).toContain('Sustituyentes frecuentes');
     expect(document.querySelectorAll('.sub-diagram')).toHaveLength(11);
+    const diagramLines = (name: string) => Array.from(
+      screen.getByRole('img', { name: `Estructura del grupo ${name}; R representa el resto de la molécula` }).querySelectorAll('line')
+    );
+    expect(diagramLines('metil')).toHaveLength(1);
+    expect(diagramLines('etil')).toHaveLength(2);
+    expect(diagramLines('etil').some(line => line.getAttribute('y1') !== line.getAttribute('y2'))).toBe(true);
+    expect(diagramLines('n-propil')).toHaveLength(3);
+    expect(diagramLines('n-propil').filter(line => line.getAttribute('y1') !== line.getAttribute('y2'))).toHaveLength(2);
+    for (const [name, count] of [['isopropil', 3], ['sec-butil', 4], ['isobutil', 4], ['ter-butil', 4]] as const) {
+      expect(diagramLines(name)).toHaveLength(count);
+    }
     expect(screen.getByRole('img', { name: 'Estructura del grupo n-propil; R representa el resto de la molécula' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Estructura del grupo isopropil; R representa el resto de la molécula' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Estructura del grupo ter-butil; R representa el resto de la molécula' })).toBeTruthy();

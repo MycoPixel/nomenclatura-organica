@@ -1,6 +1,7 @@
 import { CAT_IDS, CAT_INFO, KIND_IDS, KINDS, LEVEL_IDS, LEVEL_INFO, MODE_IDS, MODES } from '../constants';
 import { toQ } from '../lib';
 import type { Config, Spec, ThemeId } from '../lib';
+import type { Sub } from '../lib/chem';
 import { Choice } from './Choice';
 import { Molecule } from './Mol';
 import { ShareButton } from './ShareButton';
@@ -22,6 +23,21 @@ function ExampleCard() {
     </section>
   );
 }
+
+const SUBS: { id: Sub; formula: string; label: string }[] = [
+  { id: 'metil', formula: '—CH₃', label: 'Metil' },
+  { id: 'etil', formula: '—CH₂CH₃', label: 'Etil' },
+  { id: 'n-propil', formula: '—CH₂CH₂CH₃', label: 'n-propil' },
+  { id: 'isopropil', formula: '—CH(CH₃)₂', label: 'Isopropil' },
+  { id: 'sec-butil', formula: '—CH(CH₃)CH₂CH₃', label: 'sec-butil' },
+  { id: 'isobutil', formula: '—CH₂CH(CH₃)₂', label: 'Isobutil' },
+  { id: 'ter-butil', formula: '—C(CH₃)₃', label: 'ter-butil' },
+  { id: 'fluoro', formula: '—F', label: 'Fluoro' },
+  { id: 'cloro', formula: '—Cl', label: 'Cloro' },
+  { id: 'bromo', formula: '—Br', label: 'Bromo' },
+  { id: 'yodo', formula: '—I', label: 'Yodo' }
+];
+const toggleSub = (list: Sub[], sub: Sub): Sub[] => list.includes(sub) ? (list.length > 1 ? list.filter(x => x !== sub) : list) : [...list, sub];
 
 const toggleKind = (list: number[], k: number): number[] =>
   list.includes(k) ? (list.length > 1 ? list.filter(x => x !== k) : list) : [...list, k].sort();
@@ -130,6 +146,26 @@ export function Home({ cfg, onCfg, best, errCount, onStart, onReview, onNav, ach
                 onClick={() => onCfg({ ...cfg, kinds: toggleKind(cfg.kinds, k) })}
               />
             ))}
+          </div>
+        </section>
+
+        <section className="panel">
+          <h2>Sustituyentes para estudiar</h2>
+          <p className="hint">Selecciona los grupos que pueden aparecer en las preguntas. Puedes adaptar esta lista al temario de cada curso.</p>
+          <div className="choices">
+            {SUBS.map(sub => (
+              <Choice
+                key={sub.id}
+                title={sub.label}
+                desc={sub.formula}
+                selected={cfg.substituents.includes(sub.id)}
+                onClick={() => onCfg({ ...cfg, substituents: toggleSub(cfg.substituents, sub.id) })}
+              />
+            ))}
+          </div>
+          <div className="row-actions">
+            <button className="btn ghost" type="button" onClick={() => onCfg({ ...cfg, substituents: SUBS.map(x => x.id) })}>Seleccionar todos</button>
+            <button className="btn ghost" type="button" onClick={() => onCfg({ ...cfg, substituents: ['metil', 'etil', 'isopropil', 'fluoro', 'cloro', 'bromo', 'yodo'] })}>Restablecer básicos</button>
           </div>
         </section>
 

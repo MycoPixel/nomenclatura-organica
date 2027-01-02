@@ -129,6 +129,19 @@ describe('interfaz', () => {
     expect(screen.getByRole('button', { name: 'Jugar' })).toBeTruthy();
   });
 
+  it('panel de aprendizaje: muestra estadísticas persistidas y permite volver', () => {
+    localStorage.setItem('no:stats', JSON.stringify({ answered: 8, correct: 5, wrong: 3, games: 2, byCat: { '0': 3, '1': 1, '2': 1, '3': 0 }, byLevel: { '0': 2, '1': 2, '2': 1 }, byKind: { write: 3, name: 1, structure: 1 }, noHintCorrect: 4, fastCorrect: 2, bestStreak: 3, reviewFixed: 1 }));
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Mi aprendizaje' }));
+    expect(screen.getByRole('heading', { name: 'Mi aprendizaje' })).toBeTruthy();
+    expect(text()).toContain('Precisión global');
+    expect(text()).toContain('63%');
+    expect(text()).toContain('Aciertos por categoría');
+    expect(text()).toContain('Errores corregidos');
+    fireEvent.click(screen.getByRole('button', { name: '← Volver' }));
+    expect(screen.getByRole('button', { name: 'Jugar' })).toBeTruthy();
+  });
+
   it('logros: el interruptor los activa y se recuerda', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Logros' }));

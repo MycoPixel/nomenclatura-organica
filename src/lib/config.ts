@@ -19,6 +19,6 @@ export function sanitizeConfig(raw: unknown): Config {
     : [];
   const kinds = rawKinds.length ? [...new Set(rawKinds)].sort() : [0, 1, 2];
   const selected = Array.isArray(r.substituents) ? r.substituents.filter((x): x is Sub => SUB_VALUES.includes(x as Sub)) : [...SUB_VALUES];
-  const substituents = selected.length ? [...new Set(selected)] : ['metil'];
+  const substituents: Sub[] = selected.length ? [...new Set(selected)] : ['metil'];
   return { cat, level, mode, kinds, skeletal: r.skeletal === true, substituents };
 }

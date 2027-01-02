@@ -32,13 +32,20 @@ const SUBS: { name: Sub; formula: string; note: string }[] = [
 
 type Bond = [number, number, number, number];
 const ALKYL_BONDS: Partial<Record<Sub, Bond[]>> = {
+  // R–CH3: un solo carbono terminal.
   metil: [[14, 35, 36, 35]],
-  etil: [[14, 35, 36, 35], [36, 35, 65, 35]],
-  'n-propil': [[14, 35, 36, 35], [36, 35, 65, 35], [65, 35, 94, 35]],
-  isopropil: [[14, 35, 36, 35], [36, 35, 64, 15], [36, 35, 64, 55]],
-  'sec-butil': [[14, 35, 36, 35], [36, 35, 61, 15], [36, 35, 61, 55], [61, 55, 89, 55]],
-  isobutil: [[14, 35, 36, 35], [36, 35, 63, 35], [63, 35, 89, 15], [63, 35, 89, 55]],
-  'ter-butil': [[14, 35, 41, 35], [41, 35, 70, 15], [41, 35, 70, 35], [41, 35, 70, 55]]
+  // R–CH2–CH3: dos carbonos visibles como vértice y extremo.
+  etil: [[14, 35, 32, 35], [32, 35, 58, 17]],
+  // R–CH2–CH2–CH3: tres carbonos en cadena zigzag.
+  'n-propil': [[14, 35, 29, 35], [29, 35, 52, 17], [52, 17, 75, 35]],
+  // R–CH(CH3)2: el carbono unido a R es el punto de ramificación.
+  isopropil: [[14, 35, 32, 35], [32, 35, 59, 14], [32, 35, 59, 56]],
+  // R–CH(CH3)–CH2–CH3: unión en el carbono secundario.
+  'sec-butil': [[14, 35, 32, 35], [32, 35, 59, 13], [32, 35, 59, 56], [59, 56, 84, 56]],
+  // R–CH2–CH(CH3)2: el segundo carbono es el centro de la ramificación.
+  isobutil: [[14, 35, 30, 35], [30, 35, 53, 18], [53, 18, 78, 4], [53, 18, 78, 43]],
+  // R–C(CH3)3: carbono central unido a tres grupos metilo.
+  'ter-butil': [[14, 35, 36, 35], [36, 35, 64, 12], [36, 35, 70, 35], [36, 35, 64, 58]]
 };
 const HALOGENS: Partial<Record<Sub, string>> = { fluoro: 'F', cloro: 'Cl', bromo: 'Br', yodo: 'I' };
 

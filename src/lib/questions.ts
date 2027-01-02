@@ -35,6 +35,7 @@ export function validItem(e: unknown): e is Item {
   if (s.z !== undefined && typeof s.z !== 'boolean') return false;
   if (s.req !== undefined && typeof s.req !== 'boolean') return false;
   if (!s.ring && (s.db as number) >= (s.n as number) - 1) return false;
+  if (x.substituents !== undefined && (!Array.isArray(x.substituents) || x.substituents.some(v => typeof v !== 'string' || !SUB_NAMES.has(v)))) return false;
   try {
     return !!toQ(s as Item['spec']);
   } catch {
@@ -46,7 +47,7 @@ export function validItem(e: unknown): e is Item {
 export function buildQuestion(item: Item): Question | null {
   const q = toQ(item.spec);
   if (!q) return null;
-  const opts = item.kind === 0 ? [] : options(q, item.cat, item.lvl);
+  const opts = item.kind === 0 ? [] : options(q, item.cat, item.lvl, item.substituents);
   return { item, key: keyOfItem(item), q, opts };
 }
 
@@ -73,7 +74,7 @@ export function genQuestion(cfg: Config, opts: GenOptions = {}): Question {
     const kind = kinds[rand(kinds.length, r)];
     const subSeed = seed ? `${seed}:${n}:${attempt}` : undefined;
     const { q, opts: allOpts } = makeQuestion(cat, lvl, subSeed, cfg.substituents);
-    const item: Item = { spec: q.mol.spec, cat, lvl, kind };
+    const item: Item = { spec: q.mol.spec, cat, lvl, kind, substituents: cfg.substituents };
     const key = keyOfItem(item);
     const question: Question = { item, key, q, opts: kind === 0 ? [] : allOpts };
     if (!recent.includes(key)) return question;

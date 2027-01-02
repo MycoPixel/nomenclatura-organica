@@ -164,7 +164,8 @@ const ALL_SUBS: Sub[] = ['metil', 'etil', 'n-propil', 'isopropil', 'sec-butil', 
 const pool = (lvl: number, allowed: Sub[] = ALL_SUBS): Sub[] => {
   const base: Sub[] = lvl === 0 ? ['metil', 'cloro', 'bromo'] : lvl === 1 ? ['metil', 'metil', 'cloro', 'bromo', 'fluoro', 'yodo'] : ['metil', 'etil', 'etil', 'n-propil', 'isopropil', 'sec-butil', 'isobutil', 'ter-butil', 'cloro', 'bromo'];
   const filtered = base.filter(s => allowed.includes(s));
-  return filtered.length ? filtered : ['metil'];
+  const extras = allowed.filter(s => !base.includes(s));
+  return [...filtered, ...extras].length ? [...filtered, ...extras] : [allowed[0] ?? 'metil'];
 };
 const place = (s: Sub, n: number, ring: boolean) => ring || HAL[s] ? rnd(n) : 1 + rnd(n - 2);
 

@@ -1,7 +1,7 @@
 import { rand, seeded, shuffle } from './math';
 import type { Rng } from './math';
 
-export type Sub = 'metil' | 'etil' | 'isopropil' | 'fluoro' | 'cloro' | 'bromo' | 'yodo';
+export type Sub = 'metil' | 'etil' | 'n-propil' | 'isopropil' | 'sec-butil' | 'isobutil' | 'ter-butil' | 'fluoro' | 'cloro' | 'bromo' | 'yodo';
 export interface Spec { ring: boolean; n: number; db: number; subs: [number, Sub][]; z?: boolean; req?: boolean }
 export interface Mol { spec: Spec; el: string[]; nb: number[][]; dbl: number[] }
 export interface Group { loc: number; name: string; atoms: number[] }
@@ -27,7 +27,11 @@ export function build(spec: Spec): Mol | null {
     if (h) { add(p, h); continue; }
     const c = add(p);
     if (s === 'etil') add(c);
+    if (s === 'n-propil') { const d = add(c); add(d); }
     if (s === 'isopropil') { add(c); add(c); }
+    if (s === 'sec-butil') { add(c); const d = add(c); add(d); }
+    if (s === 'isobutil') { const d = add(c); add(d); add(d); }
+    if (s === 'ter-butil') { add(c); add(c); add(c); }
   }
   const dbl = db < 0 ? [] : [db, (db + 1) % n];
   const over = el.some((e, i) => e === 'C' && nb[i].length + (dbl.includes(i) ? 1 : 0) > 4);
@@ -39,8 +43,15 @@ function branch(m: Mol, from: number, root: number) {
   const atoms = [root];
   const seen = new Set([from, root]);
   for (const a of atoms) for (const b of m.nb[a]) if (!seen.has(b)) { seen.add(b); atoms.push(b); }
-  const forked = m.nb[root].length === 3;
-  const name = atoms.some(a => m.el[a] !== 'C') ? '' : ['', 'metil', 'etil', forked ? 'isopropil' : 'propil'][atoms.length] ?? '';
+  const rootDegree = m.nb[root].length;
+  const branchedInside = atoms.slice(1).some(a => m.nb[a].length >= 3);
+  let name = '';
+  if (!atoms.some(a => m.el[a] !== 'C')) {
+    if (atoms.length === 1) name = 'metil';
+    else if (atoms.length === 2) name = 'etil';
+    else if (atoms.length === 3) name = rootDegree === 3 ? 'isopropil' : 'n-propil';
+    else if (atoms.length === 4) name = rootDegree === 4 ? 'ter-butil' : rootDegree === 3 ? 'sec-butil' : branchedInside ? 'isobutil' : '';
+  }
   return { name, atoms };
 }
 
@@ -149,42 +160,47 @@ let rng: Rng = Math.random;
 const rnd = (n: number) => rand(n, rng);
 const pick = <T,>(a: T[]) => a[rnd(a.length)];
 export const toQ = (s: Spec): Q | null => { const mol = build(s); const named = mol && nameOf(mol); return mol && named ? { mol, named } : null; };
-const pool = (lvl: number): Sub[] => lvl === 0 ? ['metil', 'cloro', 'bromo'] : lvl === 1 ? ['metil', 'metil', 'cloro', 'bromo', 'fluoro', 'yodo'] : ['metil', 'etil', 'etil', 'isopropil', 'cloro', 'bromo'];
+const ALL_SUBS: Sub[] = ['metil', 'etil', 'n-propil', 'isopropil', 'sec-butil', 'isobutil', 'ter-butil', 'fluoro', 'cloro', 'bromo', 'yodo'];
+const pool = (lvl: number, allowed: Sub[] = ALL_SUBS): Sub[] => {
+  const base: Sub[] = lvl === 0 ? ['metil', 'cloro', 'bromo'] : lvl === 1 ? ['metil', 'metil', 'cloro', 'bromo', 'fluoro', 'yodo'] : ['metil', 'etil', 'etil', 'n-propil', 'isopropil', 'sec-butil', 'isobutil', 'ter-butil', 'cloro', 'bromo'];
+  const filtered = base.filter(s => allowed.includes(s));
+  return filtered.length ? filtered : ['metil'];
+};
 const place = (s: Sub, n: number, ring: boolean) => ring || HAL[s] ? rnd(n) : 1 + rnd(n - 2);
 
 /** cat: 0 alcanos, 1 cicloalcanos, 2 alquenos, 3 cicloalquenos; lvl: 0 a 2 */
-export function generate(cat: number, lvl: number): Q {
+export function generate(cat: number, lvl: number, allowed: Sub[] = ALL_SUBS): Q {
   const ring = cat % 2 === 1;
   for (;;) {
     const n = ring ? 4 + rnd(lvl + 2) : 3 + lvl + rnd(3);
     const k = cat > 1 && !lvl ? rnd(2) : lvl + 1;
-    const subs = Array.from({ length: k }, (): [number, Sub] => { const s = pick(pool(lvl)); return [place(s, n, ring), s]; });
+    const subs = Array.from({ length: k }, (): [number, Sub] => { const s = pick(pool(lvl, allowed)); return [place(s, n, ring), s]; });
     const q = toQ({ ring, n, db: cat > 1 ? (ring ? 0 : rnd(n - 1)) : -1, subs, ...(cat === 2 && { z: rnd(2) === 0, req: lvl === 2 }) });
     if (q) return q;
   }
 }
 
 /** La correcta y tres parecidas (se mueve un grupo o el doble enlace), mezcladas */
-export function options(q: Q, cat: number, lvl: number): Q[] {
+export function options(q: Q, cat: number, lvl: number, allowed: Sub[] = ALL_SUBS): Q[] {
   const out = [q];
   const flip = q.named.stereo?.req && toQ({ ...q.mol.spec, z: !q.mol.spec.z });
   if (flip) out.push(flip);
   for (let t = 0; out.length < 4; t++) {
     const s: Spec = { ...q.mol.spec, subs: q.mol.spec.subs.map(([p, x]) => [p, x]) };
     if (s.db >= 0 && !s.ring && rnd(3) === 0) s.db = rnd(s.n - 1);
-    else if (s.subs.length) { const u = pick(s.subs); if (rnd(4) === 0) u[1] = pick(pool(lvl)); u[0] = place(u[1], s.n, s.ring); }
+    else if (s.subs.length) { const u = pick(s.subs); if (rnd(4) === 0) u[1] = pick(pool(lvl, allowed)); u[0] = place(u[1], s.n, s.ring); }
     else s.n = 4 + rnd(4);
-    const c = t < 80 ? toQ(s) : generate(cat, lvl);
+    const c = t < 80 ? toQ(s) : generate(cat, lvl, allowed);
     if (c && out.every(o => o.named.name !== c.named.name)) out.push(c);
   }
   return shuffle(out, rng);
 }
 
 /** Con semilla, todos reciben la misma pregunta y las mismas alternativas */
-export function question(cat: number, lvl: number, seed?: string) {
+export function question(cat: number, lvl: number, seed?: string, allowed: Sub[] = ALL_SUBS) {
   if (seed) rng = seeded(seed);
-  const q = generate(cat, lvl);
-  const opts = options(q, cat, lvl);
+  const q = generate(cat, lvl, allowed);
+  const opts = options(q, cat, lvl, allowed);
   rng = Math.random;
   return { q, opts };
 }

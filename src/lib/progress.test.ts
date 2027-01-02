@@ -82,12 +82,12 @@ describe('preguntas y desafíos', () => {
   });
 
   it('el enlace de desafío va y vuelve, y acepta enlaces antiguos de un tipo', () => {
-    const cfg: Config = { ...CFG, cat: '1', level: 'all', mode: 'classic', kinds: [0, 2] };
+    const cfg: Config = { ...CFG, cat: '1', level: 'all', mode: 'classic', kinds: [0, 2], substituents: ['metil', 'ter-butil'] };
     const link = challengeLink('https://ejemplo.cl/app', cfg, 'ABC123');
     const parsed = parseChallenge(new URL(link).search);
     expect(parsed).not.toBeNull();
     expect(parsed!.seed).toBe('ABC123');
-    expect(parsed!.cfg).toMatchObject({ cat: '1', level: 'all', kinds: [0, 2], mode: 'classic' });
+    expect(parsed!.cfg).toMatchObject({ cat: '1', level: 'all', kinds: [0, 2], mode: 'classic', substituents: ['metil', 'ter-butil'] });
     const old = parseChallenge('?reto=OLD1&c=2&l=1&k=1');
     expect(old).toMatchObject({ seed: 'OLD1', cfg: { cat: '2', level: '1', kinds: [1] } });
     expect(parseChallenge('?c=1')).toBeNull();
